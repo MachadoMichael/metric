@@ -1,0 +1,41 @@
+from fastapi import FastAPI
+
+from app.api.controllers.analytics import router as analytics_router
+from app.api.controllers.clients import router as clients_router
+from app.api.controllers.employees import router as employees_router
+from app.api.controllers.health import router as health_router
+from app.api.controllers.tickets import router as tickets_router
+from app.db.pool import close_pool, init_pool
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="Attendance & Service Ticket Management System",
+        description="Attendance tracking with service ticket workflows and analytical SQL.",
+        version="0.1.0",
+        openapi_tags=[
+            {"name": "health", "description": "Service health check."},
+            {"name": "clients", "description": "Client operations."},
+            {"name": "employees", "description": "Employee operations."},
+            {"name": "tickets", "description": "Ticket workflow."},
+            {"name": "analytics", "description": "Analytical queries."},
+        ],
+    )
+
+    @app.on_event("startup")
+    def _startup() -> None:
+        init_pool()
+
+    @app.on_event("shutdown")
+    def _shutdown() -> None:
+        close_pool()
+
+    app.include_router(health_router)
+    app.include_router(clients_router)
+    app.include_router(employees_router)
+    app.include_router(tickets_router)
+    app.include_router(analytics_router)
+    return app
+
+
+app = create_app()
