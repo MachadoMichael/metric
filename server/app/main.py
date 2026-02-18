@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.controllers.analytics import router as analytics_router
 from app.api.controllers.clients import router as clients_router
@@ -20,6 +21,17 @@ def create_app() -> FastAPI:
             {"name": "tickets", "description": "Ticket workflow."},
             {"name": "analytics", "description": "Analytical queries."},
         ],
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     @app.on_event("startup")

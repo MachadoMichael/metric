@@ -1,60 +1,74 @@
-import './App.css'
-import { useState, useEffect } from 'react'
+import "./App.css";
+import { useEffect, useState } from "react";
+
+import { healthService } from "./services";
+import { ClientsPage, CreateTicketPage, TicketsPage } from "./pages";
+
+const tabs = [
+  { key: "clients", label: "Clients", component: ClientsPage },
+  { key: "create-ticket", label: "Create Ticket", component: CreateTicketPage },
+  { key: "tickets", label: "Tickets & Evaluation", component: TicketsPage },
+];
 
 function App() {
-  const [health, setHealth] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [activeTab, setActiveTab] = useState(tabs[0].key);
+  const [health, setHealth] = useState(null);
+  const [healthError, setHealthError] = useState(null);
+  const [isHealthLoading, setIsHealthLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://127.0.0.1:5555/health')
-      .then(res => res.json())
-      .then(data => {
-        setHealth(data)
-        setLoading(false)
-      })
-      .catch(err => {
-        setError(err.message)
-        setLoading(false)
-      })
-  }, [])
+    const loadHealth = async () => {
+      try {
+        const data = await healthService.get();
+        setHealth(data);
+      } catch (err) {
+        setHealthError(err.message);
+      } finally {
+        setIsHealthLoading(false);
+      }
+    };
+
+    loadHealth();
+  }, []);
+
+  const ActiveComponent =
+    tabs.find((tab) => tab.key === activeTab)?.component ?? ClientsPage;
 
   return (
     <div className="app">
       <header>
-        <h1>Attendance & Service Ticket Management System</h1>
-      </header>
-
-      <main>
-        <section className="status">
-          <h2>API Status</h2>
-          {loading && <p>Checking API...</p>}
-          {error && <p className="error">Error: {error}</p>}
-          {health && health.status === 'ok' && (
+        <div>
+          <h1>Attendance & Service Ticket Management System</h1>
+          <p>Client portal for ticket creation, tracking, and evaluation.</p>
+        </div>
+        <div className="status-card">
+          <h3>API Status</h3>
+          {isHealthLoading && <p>Checking API...</p>}
+          {healthError && <p className="error">Error: {healthError}</p>}
+          {health && health.status === "ok" && (
             <p className="success">✓ API is running</p>
           )}
-        </section>
+        </div>
+      </header>
 
-        <section className="features">
-          <h2>Features</h2>
-          <ul>
-            <li>Clients Management (CRUD)</li>
-            <li>Employees Management (CRUD)</li>
-            <li>Service Tickets Workflow</li>
-            <li>Analytics & Reports</li>
-          </ul>
-        </section>
+      <nav className="tabs">
+        {tabs.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            className={tab.key === activeTab ? "tab active" : "tab"}
+            onClick={() => setActiveTab(tab.key)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
-        <section className="links">
-          <h2>Quick Links</h2>
-          <ul>
-            <li><a href="http://127.0.0.1:5555/docs" target="_blank">API Documentation (Swagger)</a></li>
-            <li><a href="http://127.0.0.1:5555/openapi.json" target="_blank">OpenAPI Schema</a></li>
-          </ul>
-        </section>
+      <main>
+        <ActiveComponent />
       </main>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
