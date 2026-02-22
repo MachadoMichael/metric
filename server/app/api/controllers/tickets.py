@@ -40,6 +40,13 @@ def list_tickets_endpoint() -> list[dict]:
         return [dict(row) for row in rows]
 
 
+@router.get("/completed-without-evaluation")
+def list_completed_without_evaluation() -> list[dict]:
+    with get_pool().connection() as conn:
+        rows = _ticket_service.list_completed_without_evaluation(conn)
+        return [dict(row) for row in rows]
+
+
 @router.get("/{ticket_id}")
 def get_ticket_endpoint(ticket_id: UUID) -> dict:
     with get_pool().connection() as conn:
@@ -111,10 +118,3 @@ def create_evaluation_endpoint(
         except Error as exc:
             conn.rollback()
             raise HTTPException(status_code=400, detail=str(exc))
-
-
-@router.get("/completed-without-evaluation")
-def list_completed_without_evaluation() -> list[dict]:
-    with get_pool().connection() as conn:
-        rows = _ticket_service.list_completed_without_evaluation(conn)
-        return [dict(row) for row in rows]

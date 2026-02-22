@@ -14,10 +14,12 @@ class TicketRepository:
         return row[0]
 
     def list_tickets(self, cur: Cursor) -> Iterable[Any]:
-        return fetch_all(cur, "ticket/list_tickets.sql")
+        return fetch_all(cur, "ticket/list_tickets_with_assignments.sql")
 
     def get_ticket(self, cur: Cursor, ticket_id: UUID) -> Any:
-        return fetch_one(cur, "ticket/get_ticket.sql", {"ticket_id": ticket_id})
+        return fetch_one(
+            cur, "ticket/get_ticket_with_assignments.sql", {"ticket_id": ticket_id}
+        )
 
     def exists_ticket(self, cur: Cursor, ticket_id: UUID) -> bool:
         row = fetch_one(cur, "ticket/exists_ticket.sql", {"ticket_id": ticket_id})
