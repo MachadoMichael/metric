@@ -1,5 +1,5 @@
 {
-  "name": "attendance-interface",
+  "name": "metric-interface",
   "version": "0.1.0",
   "type": "module",
   "scripts": {

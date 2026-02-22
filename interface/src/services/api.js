@@ -1,6 +1,7 @@
 // API service for interacting with the backend
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5555'
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5555";
 
 export const apiClient = {
   async get(endpoint) {
@@ -35,5 +36,5 @@ export const apiClient = {
     })
     if (!response.ok) throw new Error(`API error: ${response.statusText}`)
     return response.json()
-  }
-}
+  },
+};

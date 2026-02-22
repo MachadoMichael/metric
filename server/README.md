@@ -1,4 +1,4 @@
-# Attendance & Service Ticket Management System - Server
+# METRIC ( Management Engine for Tickets, Reports, Insights & Control ) - Server
 
 Database-centered MVP for studying relational modeling, transactional consistency, and analytical SQL.
 

@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: attendance_mvp
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/
+      - ./server/app/sql/schema/create_schema.sql:/docker-entrypoint-initdb.d/01-create_schema.sql:ro
+      - ./server/app/sql/schema/create_indexes.sql:/docker-entrypoint-initdb.d/02-create_indexes.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    working_dir: /app/server
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/attendance_mvp
+    ports:
+      - "5555:5555"
+    volumes:
+      - ./:/app
+      - backend_venv:/app/server/.venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:5555/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 15s
+    command: ["/bin/zsh", "/app/scripts/run_backend.sh"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: interface/Dockerfile
+    working_dir: /app/interface
+    environment:
+      VITE_API_BASE_URL: http://localhost:5555
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./:/app
+      - frontend_node_modules:/app/interface/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: ["/bin/zsh", "/app/scripts/run_frontend.sh"]
+
+volumes:
+  postgres_data:
+  backend_venv:
+  frontend_node_modules:

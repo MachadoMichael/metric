@@ -1,6 +1,6 @@
-# Attendance & Service Ticket Management System - Interface
+# METRIC ( Management Engine for Tickets, Reports, Insights & Control ) - Interface
 
-React-based web interface for the Attendance & Service Ticket Management System.
+React-based web interface for METRIC ( Management Engine for Tickets, Reports, Insights & Control ).
 
 ## Requirements
 

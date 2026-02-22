@@ -2,12 +2,13 @@ import "./App.css";
 import { useEffect, useState } from "react";
 
 import { healthService } from "./services";
-import { ClientsPage, CreateTicketPage, TicketsPage } from "./pages";
+import { HomePage, ClientsPage, CreateTicketPage, TicketsPage } from "./pages";
 
 const tabs = [
-  { key: "clients", label: "Clients", component: ClientsPage },
-  { key: "create-ticket", label: "Create Ticket", component: CreateTicketPage },
-  { key: "tickets", label: "Tickets & Evaluation", component: TicketsPage },
+  { key: "home", label: "Home", component: HomePage },
+  { key: "clients", label: "Clientes", component: ClientsPage },
+  { key: "create-ticket", label: "Criar Ticket", component: CreateTicketPage },
+  { key: "tickets", label: "Tickets & Avaliacao", component: TicketsPage },
 ];
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
   const [health, setHealth] = useState(null);
   const [healthError, setHealthError] = useState(null);
   const [isHealthLoading, setIsHealthLoading] = useState(true);
+  const [lastChecked, setLastChecked] = useState(null);
 
   useEffect(() => {
     const loadHealth = async () => {
@@ -25,6 +27,7 @@ function App() {
         setHealthError(err.message);
       } finally {
         setIsHealthLoading(false);
+        setLastChecked(new Date());
       }
     };
 
@@ -32,26 +35,33 @@ function App() {
   }, []);
 
   const ActiveComponent =
-    tabs.find((tab) => tab.key === activeTab)?.component ?? ClientsPage;
+    tabs.find((tab) => tab.key === activeTab)?.component ?? HomePage;
+  const statusTone = isHealthLoading
+    ? "status-loading"
+    : healthError
+      ? "status-error"
+      : health?.status === "ok"
+        ? "status-ok"
+        : "status-unknown";
+  const statusText = isHealthLoading
+    ? "Verificando"
+    : healthError
+      ? "Offline"
+      : health?.status === "ok"
+        ? "Online"
+        : "Indefinido";
+  const statusMessage = isHealthLoading
+    ? "Consultando a API para confirmar disponibilidade."
+    : healthError
+      ? `Erro: ${healthError}`
+      : health?.status === "ok"
+        ? "Tudo certo por aqui. Servicos respondendo normalmente."
+        : "Aguardando uma resposta valida da API.";
+  const lastCheckedText = lastChecked ? lastChecked.toLocaleTimeString() : "--";
 
   return (
     <div className="app">
-      <header>
-        <div>
-          <h1>Attendance & Service Ticket Management System</h1>
-          <p>Client portal for ticket creation, tracking, and evaluation.</p>
-        </div>
-        <div className="status-card">
-          <h3>API Status</h3>
-          {isHealthLoading && <p>Checking API...</p>}
-          {healthError && <p className="error">Error: {healthError}</p>}
-          {health && health.status === "ok" && (
-            <p className="success">✓ API is running</p>
-          )}
-        </div>
-      </header>
-
-      <nav className="tabs">
+      <nav id="app-tabs" className="tabs">
         {tabs.map((tab) => (
           <button
             key={tab.key}
@@ -65,7 +75,17 @@ function App() {
       </nav>
 
       <main>
-        <ActiveComponent />
+        {activeTab === "home" ? (
+          <HomePage
+            onSelectTab={setActiveTab}
+            statusTone={statusTone}
+            statusText={statusText}
+            statusMessage={statusMessage}
+            lastCheckedText={lastCheckedText}
+          />
+        ) : (
+          <ActiveComponent />
+        )}
       </main>
     </div>
   );

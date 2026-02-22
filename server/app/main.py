@@ -11,8 +11,8 @@ from app.db.pool import close_pool, init_pool
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="Attendance & Service Ticket Management System",
-        description="Attendance tracking with service ticket workflows and analytical SQL.",
+        title="METRIC ( Management Engine for Tickets, Reports, Insights & Control )",
+        description="Management engine for tickets, reports, insights, and control.",
         version="0.1.0",
         openapi_tags=[
             {"name": "health", "description": "Service health check."},
